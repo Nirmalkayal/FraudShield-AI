@@ -21,6 +21,12 @@ class URLPhishingDetectorTests(unittest.TestCase):
         self.assertTrue(result.is_phishing)
         self.assertIn(result.risk_level, (RiskLevel.HIGH, RiskLevel.CRITICAL))
 
+    def test_amazon_login_lookalike_is_phishing(self):
+        result = self.detector.analyze("https://amazon-login.xyz")
+
+        self.assertTrue(result.is_phishing)
+        self.assertIn(result.risk_level, (RiskLevel.HIGH, RiskLevel.CRITICAL))
+
     def test_official_bank_domain_is_safe(self):
         result = self.detector.analyze("https://onlinesbi.sbi")
 
@@ -32,6 +38,19 @@ class URLPhishingDetectorTests(unittest.TestCase):
 
         self.assertFalse(result.is_phishing)
         self.assertEqual(result.risk_level, RiskLevel.LOW)
+
+    def test_amazon_com_is_safe(self):
+        for url in (
+            "https://www.amazon.com",
+            "https://amazon.co.uk",
+            "https://amazon.de",
+            "https://aws.amazon.com",
+            "https://amazon.in",
+        ):
+            with self.subTest(url=url):
+                result = self.detector.analyze(url)
+                self.assertFalse(result.is_phishing)
+                self.assertEqual(result.risk_level, RiskLevel.LOW)
 
     def test_non_brand_risk_thresholds_are_preserved(self):
         result = self.detector.analyze("http://192.168.1.1")

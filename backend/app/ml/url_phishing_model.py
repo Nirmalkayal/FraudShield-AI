@@ -66,7 +66,7 @@ class URLPhishingDetector:
             "Paytm": ["paytm.com"],
             "PhonePe": ["phonepe.com"],
             "GPay": ["pay.google.com"],
-            "Amazon": ["amazon.in"],
+            "Amazon": ["amazon.in", "amazon.com", "amazon.co.uk", "amazon.de"],
             "Flipkart": ["flipkart.com"],
             "RBI": ["rbi.org.in"],
             "EPFO": ["epfindia.gov.in"],
@@ -149,18 +149,19 @@ class URLPhishingDetector:
 
         return features
 
-    def _check_brand_impersonation(self, domain: str) -> List[Tuple[str, str]]:
+    def _check_brand_impersonation(self, features: Dict[str, any]) -> List[Tuple[str, str]]:
         """
         Check if the domain is impersonating a known brand.
         Returns list of (brand, issue_description).
         """
         issues = []
-        domain_lower = domain.lower()
+        domain_lower = features["domain"].lower()
+        first_label = features["registrable_domain"].split(".")[0]
 
         for brand, official_domains in self.trusted_domains.items():
             # Check if domain contains the brand keyword
             brand_keyword = brand.lower()
-            if brand_keyword in domain_lower:
+            if brand_keyword in domain_lower and first_label != brand_keyword:
                 # But is NOT the official domain
                 if not _is_official(domain_lower, official_domains):
                     issues.append((
@@ -208,7 +209,7 @@ class URLPhishingDetector:
         risk_points = 0.0
 
         # --- Check 1: Brand impersonation (highest priority) ---
-        brand_issues = self._check_brand_impersonation(domain)
+        brand_issues = self._check_brand_impersonation(features)
         for brand, description in brand_issues:
             issues.append(URLIssue(
                 issue=f"Possible {brand} impersonation",
