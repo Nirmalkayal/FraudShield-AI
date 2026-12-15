@@ -112,25 +112,56 @@ async def get_reports(
 @router.post("/verify/{report_id}")
 async def verify_report(
     report_id: str,
-    current_user=Depends(get_optional_user),
+    current_user=Depends(get_current_user),
 ):
     """Upvote/verify a fraud report."""
     try:
-        result = await database.fraud_reports.update_one(
-            {"_id": ObjectId(report_id)},
-            {
-                "$inc": {"verification_count": 1},
-                "$set": {"updated_at": datetime.now(timezone.utc)},
-            },
-        )
-        if result.modified_count == 0:
-            raise HTTPException(status_code=404, detail="Report not found")
+        report_object_id = ObjectId(report_id)
+    except Exception:
+        raise HTTPException(status_code=404, detail="Report not found")
 
-        return {"message": "Report verified successfully", "report_id": report_id}
-    except Exception as e:
-        if isinstance(e, HTTPException):
-            raise
-        raise HTTPException(status_code=400, detail="Invalid report ID")
+    report = await database.fraud_reports.find_one(
+        {"_id": report_object_id},
+        {"verification_count": 1, "verified_by": 1},
+    )
+    if report is None:
+        raise HTTPException(status_code=404, detail="Report not found")
+
+    user_id = current_user["id"]
+    current_count = report.get("verification_count", 0)
+    if user_id in report.get("verified_by", []):
+        return {
+            "message": "Report already verified",
+            "report_id": report_id,
+            "verification_count": current_count,
+        }
+
+    result = await database.fraud_reports.update_one(
+        {"_id": report_object_id, "verified_by": {"$ne": user_id}},
+        {
+            "$addToSet": {"verified_by": user_id},
+            "$inc": {"verification_count": 1},
+            "$set": {"updated_at": datetime.now(timezone.utc)},
+        },
+    )
+    if result.modified_count == 0:
+        current_report = await database.fraud_reports.find_one(
+            {"_id": report_object_id},
+            {"verification_count": 1},
+        )
+        if current_report is None:
+            raise HTTPException(status_code=404, detail="Report not found")
+        return {
+            "message": "Report already verified",
+            "report_id": report_id,
+            "verification_count": current_report.get("verification_count", 0),
+        }
+
+    return {
+        "message": "Report verified successfully",
+        "report_id": report_id,
+        "verification_count": current_count + 1,
+    }
 
 
 @router.get("/trending")

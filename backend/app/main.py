@@ -13,6 +13,7 @@ FastAPI application with:
 """
 
 from contextlib import asynccontextmanager
+import secrets
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
@@ -27,6 +28,13 @@ async def lifespan(app: FastAPI):
     """Application lifespan: startup and shutdown events."""
     # --- Startup ---
     print("🛡️  FraudShield AI starting up...")
+
+    if not settings.JWT_SECRET_KEY.strip():
+        if settings.DEBUG:
+            settings.JWT_SECRET_KEY = secrets.token_urlsafe(32)
+            print("⚠️  DEBUG is enabled; using an ephemeral JWT secret for this run.")
+        else:
+            raise RuntimeError("JWT_SECRET_KEY must be set when DEBUG is false.")
 
     # Connect to MongoDB
     try:

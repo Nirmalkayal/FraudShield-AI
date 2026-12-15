@@ -270,6 +270,7 @@ function renderActivityFeed(items) {
   }
 
   const typeIcons = { text: '💬', url: '🔗', upi: '💳' };
+  const typeLabels = { text: 'Text scan', url: 'URL scan', upi: 'UPI scan' };
   const verdictColors = {
     safe: 'var(--risk-low)',
     suspicious: 'var(--risk-medium)',
@@ -279,20 +280,23 @@ function renderActivityFeed(items) {
 
   feed.innerHTML = items.map(item => {
     const time = item.created_at ? timeAgo(new Date(item.created_at)) : '';
+    const scanType = typeLabels[item.scan_type] ? item.scan_type : 'unknown';
+    const preview = item.input_preview ? escapeHtml(item.input_preview) : (typeLabels[scanType] || 'Scan');
+    const verdict = ['safe', 'suspicious', 'dangerous', 'scam'].includes(item.verdict) ? item.verdict : 'suspicious';
     return `
       <div class="activity-item">
-        <div class="activity-item__icon activity-item__icon--${item.scan_type}">
-          ${typeIcons[item.scan_type] || '📋'}
+        <div class="activity-item__icon activity-item__icon--${scanType}">
+          ${typeIcons[scanType] || '📋'}
         </div>
         <div class="activity-item__content">
-          <div class="activity-item__preview">${escapeHtml(item.input_preview || '')}</div>
-          <div class="activity-item__meta">${item.scan_type.toUpperCase()} scan · ${time}</div>
+          <div class="activity-item__preview">${preview}</div>
+          <div class="activity-item__meta">${typeLabels[scanType] || 'Scan'} · ${escapeHtml(time)}</div>
         </div>
         <span class="activity-item__verdict" style="
-          background: ${verdictColors[item.verdict]}20;
-          color: ${verdictColors[item.verdict]};
+          background: ${verdictColors[verdict]}20;
+          color: ${verdictColors[verdict]};
         ">
-          ${item.verdict}
+          ${escapeHtml(verdict)}
         </span>
       </div>
     `;
@@ -379,16 +383,16 @@ function renderTrending(items) {
     <div class="trending-item">
       <div class="trending-item__rank">#${i + 1}</div>
       <div class="trending-item__info">
-        <div class="trending-item__number">${item.phone_number}</div>
+        <div class="trending-item__number">${escapeHtml(item.phone_number)}</div>
         <div class="trending-item__types">
           ${item.scam_types.map(t => `
-            <span class="trending-item__type-tag">${t.replace(/_/g, ' ')}</span>
+            <span class="trending-item__type-tag">${escapeHtml(t.replace(/_/g, ' '))}</span>
           `).join('')}
         </div>
       </div>
       <div style="text-align:right">
-        <div class="trending-item__score" style="color: ${scoreColors(item.risk_score)}">${item.risk_score}%</div>
-        <div class="trending-item__reports">${item.report_count} reports</div>
+        <div class="trending-item__score" style="color: ${scoreColors(item.risk_score)}">${escapeHtml(item.risk_score)}%</div>
+        <div class="trending-item__reports">${escapeHtml(item.report_count)} reports</div>
       </div>
     </div>
   `).join('');

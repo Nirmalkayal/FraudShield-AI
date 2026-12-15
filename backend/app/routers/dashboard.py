@@ -29,7 +29,7 @@ async def get_recent_activity(limit: int = 10):
     try:
         cursor = (
             database.scan_results
-            .find({}, {"input_data": 1, "scan_type": 1, "is_threat": 1, "created_at": 1, "result.risk_score": 1, "result.risk_level": 1, "result.verdict": 1})
+            .find({}, {"scan_type": 1, "is_threat": 1, "created_at": 1, "result.risk_score": 1, "result.risk_level": 1, "result.verdict": 1})
             .sort("created_at", -1)
             .limit(limit)
         )
@@ -43,18 +43,9 @@ async def get_recent_activity(limit: int = 10):
                 "risk_score": r.get("result", {}).get("risk_score", 0),
                 "risk_level": r.get("result", {}).get("risk_level", "low"),
                 "verdict": r.get("result", {}).get("verdict", "safe"),
-                "input_preview": _truncate_input(r.get("input_data", "")),
                 "created_at": r.get("created_at", "").isoformat() if r.get("created_at") else None,
             }
             for r in results
         ]
     except Exception:
         return []
-
-
-def _truncate_input(input_data) -> str:
-    """Truncate input data for preview display."""
-    if isinstance(input_data, dict):
-        return f"UPI: {input_data.get('recipient', 'unknown')} - ₹{input_data.get('amount', 0)}"
-    text = str(input_data)
-    return text[:80] + "..." if len(text) > 80 else text

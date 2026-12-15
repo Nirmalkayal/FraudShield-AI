@@ -16,14 +16,14 @@ class Settings(BaseSettings):
     # Application
     APP_NAME: str = "FraudShield AI"
     APP_VERSION: str = "1.0.0"
-    DEBUG: bool = True
+    DEBUG: bool = False
 
     # MongoDB
     MONGODB_URI: str = "mongodb://localhost:27017"
     MONGODB_DB_NAME: str = "fraudshield"
 
     # JWT Authentication
-    JWT_SECRET_KEY: str = "fraudshield-super-secret-key-change-in-production"
+    JWT_SECRET_KEY: str = ""
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440  # 24 hours
 
