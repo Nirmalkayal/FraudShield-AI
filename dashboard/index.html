@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FraudShield AI — Intelligent Fraud Prevention Platform for India</title>
+  <meta name="description" content="AI-powered unified cyber fraud prevention system. Detect scam calls, phishing URLs, UPI fraud, and digital arrest scams in real-time." />
+  <meta name="keywords" content="fraud detection, scam protection, phishing, UPI fraud, digital arrest, India, AI, cybersecurity" />
+
+  <!-- PWA Meta Tags -->
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0a0e1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FraudShield" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+</head>
+<body>
+
+  <!-- ===== NAVIGATION ===== -->
+  <nav id="main-nav" class="nav">
+    <div class="nav__brand">
+      <div class="nav__logo" id="nav-logo">
+        <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+          <defs>
+            <linearGradient id="shield-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="var(--accent-cyan)" />
+              <stop offset="100%" stop-color="var(--accent-blue)" />
+            </linearGradient>
+          </defs>
+          <path d="M20 2L4 10v10c0 11 6.8 21.3 16 24 9.2-2.7 16-13 16-24V10L20 2z" stroke="url(#shield-grad)" stroke-width="2.5" fill="none"/>
+          <path d="M14 20l4 4 8-8" stroke="url(#shield-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="nav__title">FraudShield <span class="nav__title-ai">AI</span></span>
+    </div>
+    <div class="nav__links" id="nav-links">
+      <a href="#hero" class="nav__link active" data-section="hero">Home</a>
+      <a href="#how-it-works" class="nav__link" data-section="how-it-works">How It Works</a>
+      <a href="#scan" class="nav__link" data-section="scan">Scan Center</a>
+      <a href="#dashboard-section" class="nav__link" data-section="dashboard-section">Dashboard</a>
+      <a href="#fraud-map" class="nav__link" data-section="fraud-map">Fraud Map</a>
+      <a href="#community" class="nav__link" data-section="community">Community</a>
+    </div>
+    <div class="nav__right">
+      <button class="btn btn--primary nav__install-btn" id="pwa-install-btn" style="display: none;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Install App</span>
+      </button>
+      <button class="nav__mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===== HERO SECTION ===== -->
+  <section id="hero" class="hero">
+    <div class="hero__bg-effects">
+      <div class="hero__orb hero__orb--1"></div>
+      <div class="hero__orb hero__orb--2"></div>
+      <div class="hero__orb hero__orb--3"></div>
+      <div class="hero__grid-overlay"></div>
+    </div>
+    <div class="hero__content">
+      <div class="hero__badge">
+        <span class="hero__badge-dot"></span>
+        AI-Powered Protection
+      </div>
+      <h1 class="hero__title">
+        India's Smartest <br/>
+        <span class="hero__title-gradient">Fraud Shield</span>
+      </h1>
+      <p class="hero__subtitle">
+        Multi-layer AI defense against scam calls, phishing links, UPI fraud, 
+        and digital arrest scams. Protecting millions of Indians from cyber threats.
+      </p>
+      <div class="hero__stats" id="hero-stats">
+        <div class="hero__stat">
+          <span class="hero__stat-number" data-target="1247">0</span>
+          <span class="hero__stat-label">Scans Today</span>
+        </div>
+        <div class="hero__stat">
+          <span class="hero__stat-number" data-target="342">0</span>
+          <span class="hero__stat-label">Threats Blocked</span>
+        </div>
+        <div class="hero__stat">
+          <span class="hero__stat-number" data-target="589">0</span>
+          <span class="hero__stat-label">Community Reports</span>
+        </div>
+        <div class="hero__stat">
+          <span class="hero__stat-number" data-target="27">0</span>
+          <span class="hero__stat-label">States Protected</span>
+        </div>
+      </div>
+      <div class="hero__actions">
+        <a href="#scan" class="btn btn--primary" id="hero-scan-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Start Scanning
+        </a>
+        <a href="#dashboard-section" class="btn btn--secondary" id="hero-dashboard-btn">
+          View Dashboard
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HOW IT WORKS ===== -->
+  <section id="how-it-works" class="section how-it-works">
+    <div class="section__header">
+      <h2 class="section__title">How It <span class="gradient-text">Works</span></h2>
+      <p class="section__subtitle">Our multi-layer AI pipeline analyzes threats at every stage of the fraud chain</p>
+    </div>
+
+    <div class="pipeline">
+      <div class="pipeline__step" data-step="1">
+        <div class="pipeline__icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <h3 class="pipeline__step-title">Input Capture</h3>
+        <p class="pipeline__step-desc">Paste suspicious text, URL, or UPI transaction details into the scan center</p>
+      </div>
+      <div class="pipeline__connector"><div class="pipeline__connector-line"></div><div class="pipeline__connector-arrow">→</div></div>
+      <div class="pipeline__step" data-step="2">
+        <div class="pipeline__icon pipeline__icon--ai">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"/><path d="M16 14H8a4 4 0 0 0-4 4v2h16v-2a4 4 0 0 0-4-4z"/><circle cx="12" cy="6" r="1"/></svg>
+        </div>
+        <h3 class="pipeline__step-title">AI Analysis</h3>
+        <p class="pipeline__step-desc">NLP classifier, URL feature extractor, and UPI rule engine process the input simultaneously</p>
+      </div>
+      <div class="pipeline__connector"><div class="pipeline__connector-line"></div><div class="pipeline__connector-arrow">→</div></div>
+      <div class="pipeline__step" data-step="3">
+        <div class="pipeline__icon pipeline__icon--risk">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <h3 class="pipeline__step-title">Risk Scoring</h3>
+        <p class="pipeline__step-desc">Composite score from AI (60%) + Community Reports (25%) + Verification (15%)</p>
+      </div>
+      <div class="pipeline__connector"><div class="pipeline__connector-line"></div><div class="pipeline__connector-arrow">→</div></div>
+      <div class="pipeline__step" data-step="4">
+        <div class="pipeline__icon pipeline__icon--shield">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <h3 class="pipeline__step-title">Protection</h3>
+        <p class="pipeline__step-desc">Visual verdict with actionable recommendations and safe alternatives</p>
+      </div>
+    </div>
+
+    <div class="ai-engines-grid">
+      <div class="engine-card">
+        <div class="engine-card__header">
+          <span class="engine-card__badge">NLP</span>
+          <h4>Scam Text Classifier</h4>
+        </div>
+        <ul class="engine-card__features">
+          <li>120+ weighted keywords</li>
+          <li>6 Indian scam categories</li>
+          <li>Urgency scoring (19 patterns)</li>
+          <li>Structural analysis</li>
+        </ul>
+        <div class="engine-card__accuracy">
+          <span class="engine-card__accuracy-label">Coverage</span>
+          <div class="engine-card__bar"><div class="engine-card__bar-fill" style="width:94%" data-value="94%"></div></div>
+        </div>
+      </div>
+      <div class="engine-card">
+        <div class="engine-card__header">
+          <span class="engine-card__badge engine-card__badge--violet">ML</span>
+          <h4>URL Phishing Detector</h4>
+        </div>
+        <ul class="engine-card__features">
+          <li>11 lexical feature checks</li>
+          <li>19 Indian brand databases</li>
+          <li>Shannon entropy analysis</li>
+          <li>TLD risk scoring</li>
+        </ul>
+        <div class="engine-card__accuracy">
+          <span class="engine-card__accuracy-label">Coverage</span>
+          <div class="engine-card__bar"><div class="engine-card__bar-fill engine-card__bar-fill--violet" style="width:91%" data-value="91%"></div></div>
+        </div>
+      </div>
+      <div class="engine-card">
+        <div class="engine-card__header">
+          <span class="engine-card__badge engine-card__badge--emerald">Rules</span>
+          <h4>UPI Fraud Analyzer</h4>
+        </div>
+        <ul class="engine-card__features">
+          <li>11 fraud rule patterns</li>
+          <li>QR scam detection</li>
+          <li>Behavioral anomaly checks</li>
+          <li>Amount/time analysis</li>
+        </ul>
+        <div class="engine-card__accuracy">
+          <span class="engine-card__accuracy-label">Coverage</span>
+          <div class="engine-card__bar"><div class="engine-card__bar-fill engine-card__bar-fill--emerald" style="width:88%" data-value="88%"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SCAN CENTER ===== -->
+  <section id="scan" class="section scan-center">
+    <div class="section__header">
+      <h2 class="section__title">Scan <span class="gradient-text">Center</span></h2>
+      <p class="section__subtitle">Analyze messages, URLs, and transactions for fraud in real-time</p>
+    </div>
+
+    <div class="scan-tabs" id="scan-tabs">
+      <button class="scan-tab active" data-tab="text" id="tab-text">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Text / SMS
+      </button>
+      <button class="scan-tab" data-tab="url" id="tab-url">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        URL / Link
+      </button>
+      <button class="scan-tab" data-tab="upi" id="tab-upi">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        UPI Payment
+      </button>
+      <button class="scan-tab" data-tab="phone" id="tab-phone">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.81.36 1.61.68 2.38a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.7-1.24a2 2 0 0 1 2.11-.45c.77.32 1.57.55 2.38.68A2 2 0 0 1 22 16.92z"/></svg>
+        Phone Lookup
+      </button>
+      <button class="scan-tab" data-tab="livecall" id="tab-livecall">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        Live Call Scan
+      </button>
+    </div>
+
+    <div class="scan-panels">
+      <!-- Text Scan Panel -->
+      <div class="scan-panel active" id="panel-text">
+        <div class="scan-panel__input-area">
+          <label for="text-input" class="scan-panel__label">Paste suspicious message, SMS, or call transcript</label>
+          <textarea id="text-input" class="scan-panel__textarea" placeholder="Example: Your bank account will be blocked within 24 hours. Update KYC immediately by clicking the link below. Share OTP for verification." rows="5"></textarea>
+          <div class="scan-panel__actions">
+            <button class="btn btn--primary btn--scan" id="scan-text-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Analyze Text
+            </button>
+            <button class="btn btn--ghost" id="text-example-btn">Try Example</button>
+          </div>
+        </div>
+        <div class="scan-panel__result" id="text-result">
+          <div class="result-placeholder-card">
+            <div class="placeholder-icon">🛡️</div>
+            <h3>Text Threat Engine Ready</h3>
+            <p>Paste a message, SMS, or transcript on the left to analyze for scam patterns, digital arrest threats, and urgency scoring.</p>
+            <div class="placeholder-features">
+              <span class="placeholder-tag">Digital Arrest</span>
+              <span class="placeholder-tag">KYC Block</span>
+              <span class="placeholder-tag">Lottery Scam</span>
+              <span class="placeholder-tag">OTP Phishing</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- URL Scan Panel -->
+      <div class="scan-panel" id="panel-url">
+        <div class="scan-panel__input-area">
+          <label for="url-input" class="scan-panel__label">Enter a URL to check for phishing</label>
+          <input type="url" id="url-input" class="scan-panel__input" placeholder="https://sbibank-verify.net/update-kyc" />
+          <div class="scan-panel__actions">
+            <button class="btn btn--primary btn--scan" id="scan-url-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              Scan URL
+            </button>
+            <button class="btn btn--ghost" id="url-example-btn">Try Example</button>
+          </div>
+        </div>
+        <div class="scan-panel__result" id="url-result">
+          <div class="result-placeholder-card">
+            <div class="placeholder-icon">🔗</div>
+            <h3>URL Phishing Detector Ready</h3>
+            <p>Enter any web link on the left to run 11 lexical security checks, domain spoofing analysis, and brand impersonation verification.</p>
+            <div class="placeholder-features">
+              <span class="placeholder-tag">Brand Impersonation</span>
+              <span class="placeholder-tag">Entropy Check</span>
+              <span class="placeholder-tag">Indian Bank DB</span>
+              <span class="placeholder-tag">TLD Risk</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPI Scan Panel -->
+      <div class="scan-panel" id="panel-upi">
+        <div class="scan-panel__input-area">
+          <label class="scan-panel__label">Check UPI transaction for fraud</label>
+          <div class="scan-panel__grid">
+            <div class="form-group">
+              <label for="upi-recipient">Recipient UPI ID</label>
+              <input type="text" id="upi-recipient" class="scan-panel__input" placeholder="someone@paytm" />
+            </div>
+            <div class="form-group">
+              <label for="upi-amount">Amount (₹)</label>
+              <input type="number" id="upi-amount" class="scan-panel__input" placeholder="5000" min="1" />
+            </div>
+            <div class="form-group form-group--full">
+              <label for="upi-context">Context / Reason</label>
+              <input type="text" id="upi-context" class="scan-panel__input" placeholder="Scan QR code to receive refund of ₹5000" />
+            </div>
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="upi-new-recipient" />
+                <span>New / Unknown Recipient</span>
+              </label>
+            </div>
+          </div>
+          <div class="scan-panel__actions">
+            <button class="btn btn--primary btn--scan" id="scan-upi-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Check Transaction
+            </button>
+            <button class="btn btn--ghost" id="upi-example-btn">Try Example</button>
+          </div>
+        </div>
+        <div class="scan-panel__result" id="upi-result">
+          <div class="result-placeholder-card">
+            <div class="placeholder-icon">💳</div>
+            <h3>UPI Transaction Analyzer Ready</h3>
+            <p>Enter UPI ID and transaction details on the left to run 11 fraud rules, QR code refund detection, and anomaly checks.</p>
+            <div class="placeholder-features">
+              <span class="placeholder-tag">QR Refund Detection</span>
+              <span class="placeholder-tag">Fake Merchant</span>
+              <span class="placeholder-tag">UPI Handle Check</span>
+              <span class="placeholder-tag">Amount Anomaly</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phone Lookup Panel -->
+      <div class="scan-panel" id="panel-phone">
+        <div class="scan-panel__input-area">
+          <label for="phone-input" class="scan-panel__label">Check if a phone number has been reported for fraud</label>
+          <input type="tel" id="phone-input" class="scan-panel__input" placeholder="+91-98765-43210" />
+          <div class="scan-panel__actions">
+            <button class="btn btn--primary btn--scan" id="scan-phone-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              Lookup Number
+            </button>
+            <button class="btn btn--ghost" id="phone-example-btn">Try Example</button>
+          </div>
+        </div>
+        <div class="scan-panel__result" id="phone-result">
+          <div class="result-placeholder-card">
+            <div class="placeholder-icon">📞</div>
+            <h3>Phone Lookup Ready</h3>
+            <p>Enter a phone number on the left to query the community database, spam reports, and recent cybercrime activity records.</p>
+            <div class="placeholder-features">
+              <span class="placeholder-tag">Scam Report History</span>
+              <span class="placeholder-tag">Risk Score</span>
+              <span class="placeholder-tag">Community Votes</span>
+              <span class="placeholder-tag">Live Heatmap Sync</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Call Scan Panel -->
+      <div class="scan-panel" id="panel-livecall">
+        <div class="livecall-container">
+          <div class="livecall-left">
+            <div class="livecall-controls-card">
+              <h3 class="livecall-title">🎙️ Audio & Call Controls</h3>
+              <p class="livecall-subtitle">Capture audio via microphone or select a pre-recorded Indian scam call script to simulate a live call.</p>
+              
+              <div class="livecall-actions">
+                <button class="btn btn--primary btn--live-mic" id="livecall-mic-btn">
+                  <svg class="mic-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                  <span>Start Live Call Scan</span>
+                </button>
+                <div class="livecall-status" id="livecall-status">Status: Idle</div>
+              </div>
+
+              <div class="livecall-simulator">
+                <label for="livecall-script-select" class="scan-panel__label">Or Simulate Call Script:</label>
+                <div class="livecall-sim-controls">
+                  <select id="livecall-script-select" class="scan-panel__input" style="margin-bottom: var(--space-sm);">
+                    <option value="digital_arrest">👮 CBI Digital Arrest Scam (Drugs in Parcel)</option>
+                    <option value="kyc_block">🏦 Fake SBI Bank Manager (KYC Block/Deactivation)</option>
+                    <option value="upi_refund">📱 QR Code UPI Refund / Cashback Scam</option>
+                  </select>
+                  <button class="btn btn--secondary" id="livecall-sim-btn" style="width: 100%;">
+                    📞 Simulate Call Script
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="livecall-transcript-card">
+              <div class="livecall-transcript-header">
+                <h3>Live Call Transcript</h3>
+                <span class="pulse-dot" id="livecall-pulse" style="display:none;"></span>
+              </div>
+              <div class="livecall-transcript-body" id="livecall-transcript">
+                <p class="transcript-placeholder">Transcript will start appearing here in real-time...</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="livecall-right">
+            <div class="livecall-results-card">
+              <h3>Real-Time Threat Analysis</h3>
+              <div id="livecall-analysis-result">
+                <div class="result-card result-card--safe" style="text-align: center; padding: 2rem;">
+                  <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">🛡️</span>
+                  <h4>Threat Engine Ready</h4>
+                  <p style="color: var(--text-secondary); font-size: 0.9rem;">Start speaking or run a simulation to see live risk analysis.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DASHBOARD ===== -->
+  <section id="dashboard-section" class="section dashboard">
+    <div class="section__header">
+      <h2 class="section__title">Threat <span class="gradient-text">Dashboard</span></h2>
+      <p class="section__subtitle">Real-time overview of fraud detection activity</p>
+    </div>
+
+    <div class="dashboard__stats-grid" id="dashboard-stats">
+      <div class="stat-card stat-card--scans">
+        <div class="stat-card__icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div class="stat-card__value" id="stat-total-scans">1,247</div>
+        <div class="stat-card__label">Total Scans</div>
+        <div class="stat-card__trend stat-card__trend--up">↑ 12% this week</div>
+      </div>
+      <div class="stat-card stat-card--threats">
+        <div class="stat-card__icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="stat-card__value" id="stat-threats">342</div>
+        <div class="stat-card__label">Threats Blocked</div>
+        <div class="stat-card__trend stat-card__trend--down">↓ 5% vs last week</div>
+      </div>
+      <div class="stat-card stat-card--reports">
+        <div class="stat-card__icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="stat-card__value" id="stat-reports">589</div>
+        <div class="stat-card__label">Community Reports</div>
+        <div class="stat-card__trend stat-card__trend--up">↑ 23% growth</div>
+      </div>
+      <div class="stat-card stat-card--rate">
+        <div class="stat-card__icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div class="stat-card__value" id="stat-rate">27.4%</div>
+        <div class="stat-card__label">Threat Rate</div>
+        <div class="stat-card__trend">Across all scans</div>
+      </div>
+    </div>
+
+    <div class="dashboard__charts-row">
+      <div class="chart-card">
+        <h3 class="chart-card__title">Scam Types Distribution</h3>
+        <div class="chart-card__body">
+          <canvas id="chart-pie" width="280" height="280"></canvas>
+          <div class="chart-card__legend" id="pie-legend"></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3 class="chart-card__title">Daily Scan Trends (Last 7 Days)</h3>
+        <div class="chart-card__body">
+          <canvas id="chart-trend" width="500" height="280"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard__activity">
+      <h3 class="dashboard__activity-title">Recent Scan Activity</h3>
+      <div class="activity-feed" id="activity-feed">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FRAUD MAP ===== -->
+  <section id="fraud-map" class="section fraud-map-section">
+    <div class="section__header">
+      <h2 class="section__title">India Fraud <span class="gradient-text">Map</span></h2>
+      <p class="section__subtitle">Geographic distribution of fraud reports across India</p>
+    </div>
+    <div class="fraud-map__container">
+      <div class="fraud-map__legend">
+        <div class="fraud-map__legend-item"><span class="legend-dot legend-dot--critical"></span> Critical (150+ reports)</div>
+        <div class="fraud-map__legend-item"><span class="legend-dot legend-dot--high"></span> High (100-149)</div>
+        <div class="fraud-map__legend-item"><span class="legend-dot legend-dot--medium"></span> Medium (50-99)</div>
+        <div class="fraud-map__legend-item"><span class="legend-dot legend-dot--low"></span> Low (&lt;50)</div>
+      </div>
+      <div class="fraud-map__map-wrapper" id="india-map-container">
+        <!-- SVG map rendered by JS -->
+      </div>
+      <div class="fraud-map__details" id="map-details">
+        <div class="fraud-map__details-placeholder">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <p>Hover over a state to see fraud details</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== COMMUNITY ===== -->
+  <section id="community" class="section community-section">
+    <div class="section__header">
+      <h2 class="section__title">Community <span class="gradient-text">Intelligence</span></h2>
+      <p class="section__subtitle">Crowdsourced fraud reports and trending scam patterns</p>
+    </div>
+
+    <div class="community__grid">
+      <div class="community__trending">
+        <h3 class="community__panel-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          Trending Scam Numbers
+        </h3>
+        <div class="trending-list" id="trending-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+      <div class="community__report-form">
+        <h3 class="community__panel-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Report a Scam
+        </h3>
+        <form id="report-form" class="report-form">
+          <div class="form-group">
+            <label for="report-phone">Scam Phone Number</label>
+            <input type="tel" id="report-phone" class="scan-panel__input" placeholder="+91-98765-43210" required />
+          </div>
+          <div class="form-group">
+            <label for="report-type">Scam Type</label>
+            <select id="report-type" class="scan-panel__input">
+              <option value="digital_arrest">Digital Arrest Scam</option>
+              <option value="kyc_scam">KYC / Banking Fraud</option>
+              <option value="financial_fraud">Financial Fraud</option>
+              <option value="upi_fraud">UPI Fraud</option>
+              <option value="phishing">Phishing Link</option>
+              <option value="lottery_scam">Lottery / Prize Scam</option>
+              <option value="impersonation">Impersonation</option>
+              <option value="job_scam">Job / Investment Scam</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="report-description">Description</label>
+            <textarea id="report-description" class="scan-panel__textarea" placeholder="Describe what happened..." rows="3" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="report-state">State</label>
+            <select id="report-state" class="scan-panel__input">
+              <option value="">Select State</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Uttar Pradesh">Uttar Pradesh</option>
+              <option value="Telangana">Telangana</option>
+              <option value="West Bengal">West Bengal</option>
+              <option value="Gujarat">Gujarat</option>
+              <option value="Rajasthan">Rajasthan</option>
+              <option value="Kerala">Kerala</option>
+              <option value="Punjab">Punjab</option>
+              <option value="Haryana">Haryana</option>
+              <option value="Bihar">Bihar</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+              <option value="Odisha">Odisha</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn--primary" id="submit-report-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Submit Report
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer__content">
+      <div class="footer__brand">
+        <span class="footer__logo">🛡️ FraudShield AI</span>
+        <p class="footer__tagline">AI-Driven Unified Cyber Fraud Prevention Platform for India</p>
+      </div>
+      <div class="footer__links">
+        <span>Report Cybercrime: <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a></span>
+        <span>Helpline: <strong>1930</strong></span>
+      </div>
+      <div class="footer__copy">
+        &copy; 2026 FraudShield AI. Final Year Project.
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+[tool.pyrefly]
+python_path = "backend/venv/bin/python"
+search_paths = ["backend", "backend/venv/lib/python3.13/site-packages"]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+extraPaths = ["backend"]
+
+[tool.pylance]
+pythonPath = "backend/venv/bin/python"
+extraPaths = ["backend"]

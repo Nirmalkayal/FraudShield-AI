@@ -1,0 +1,23 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv
+venv
+backend/venv
+
+# Node and generated frontend output
+node_modules/
+dashboard/node_modules/
+dashboard/dist/
+
+# Local tooling and OS files
+.DS_Store
+.vscode/
+.idea/
+*.log
