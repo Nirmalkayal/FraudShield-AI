@@ -478,6 +478,31 @@ a, button, select, input, textarea {
   margin-top: var(--space-xs);
 }
 
+.offline-badge {
+  position: fixed;
+  right: var(--space-lg);
+  bottom: var(--space-lg);
+  z-index: 1000;
+  padding: var(--space-sm) var(--space-md);
+  color: var(--text-primary);
+  background: var(--bg-glass);
+  border: 1px solid var(--border-accent);
+  border-radius: 999px;
+  box-shadow: var(--shadow-glow-cyan);
+  font-size: 0.78rem;
+}
+
+.offline-badge[hidden] {
+  display: none;
+}
+
+.data-caption {
+  margin: var(--space-sm) 0 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
 .hero__actions {
   display: flex;
   gap: var(--space-md);

@@ -1,7 +1,6 @@
 /**
  * FraudShield AI — Demo Data
- * Fallback data for when the backend is not running.
- * Provides realistic demo responses for all scan types.
+ * Sample content for non-scan dashboard sections when the backend is unavailable.
  */
 
 export const demoData = {
@@ -114,6 +113,16 @@ export const demoData = {
     { state: "Assam", report_count: 43, top_scam_type: "impersonation", risk_level: "low" },
     { state: "Chhattisgarh", report_count: 38, top_scam_type: "lottery_scam", risk_level: "low" },
     { state: "Uttarakhand", report_count: 45, top_scam_type: "kyc_scam", risk_level: "low" },
+    { state: "Goa", report_count: 29, top_scam_type: "phishing", risk_level: "low" },
+    { state: "Himachal Pradesh", report_count: 31, top_scam_type: "financial_fraud", risk_level: "low" },
+    { state: "Jammu and Kashmir", report_count: 27, top_scam_type: "impersonation", risk_level: "low" },
+    { state: "Tripura", report_count: 18, top_scam_type: "job_scam", risk_level: "low" },
+    { state: "Meghalaya", report_count: 15, top_scam_type: "phishing", risk_level: "low" },
+    { state: "Manipur", report_count: 12, top_scam_type: "lottery_scam", risk_level: "low" },
+    { state: "Nagaland", report_count: 10, top_scam_type: "impersonation", risk_level: "low" },
+    { state: "Arunachal Pradesh", report_count: 8, top_scam_type: "financial_fraud", risk_level: "low" },
+    { state: "Mizoram", report_count: 7, top_scam_type: "phishing", risk_level: "low" },
+    { state: "Sikkim", report_count: 5, top_scam_type: "lottery_scam", risk_level: "low" },
   ],
 
   recentActivity: [

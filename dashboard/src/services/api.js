@@ -3,14 +3,13 @@
  * Centralized API communication layer.
  */
 
-const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
-  ? 'http://localhost:8080' 
-  : `http://${window.location.hostname}:8080`;
+const API_BASE = '/api';
 
 class ApiService {
   constructor(baseUrl = API_BASE) {
     this.baseUrl = baseUrl;
     this.token = localStorage.getItem('fraudshield_token');
+    this.offline = false;
   }
 
   get headers() {
@@ -29,10 +28,14 @@ class ApiService {
         const error = await response.json().catch(() => ({}));
         throw new Error(error.detail || `HTTP ${response.status}`);
       }
-      return await response.json();
+      const result = await response.json();
+      this.offline = false;
+      updateOfflineBadge(this.offline);
+      return result;
     } catch (error) {
-      if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
-        console.warn(`API unavailable, using demo mode for: ${endpoint}`);
+      if (error instanceof TypeError || error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+        this.offline = true;
+        updateOfflineBadge(this.offline);
         return null;
       }
       throw error;
@@ -41,28 +44,28 @@ class ApiService {
 
   // --- Scan endpoints ---
   async scanText(text) {
-    return this.request('/api/scan/text', {
+    return this.request('/scan/text', {
       method: 'POST',
       body: JSON.stringify({ text }),
     });
   }
 
   async scanURL(url) {
-    return this.request('/api/scan/url', {
+    return this.request('/scan/url', {
       method: 'POST',
       body: JSON.stringify({ url }),
     });
   }
 
   async scanUPI(data) {
-    return this.request('/api/scan/upi', {
+    return this.request('/scan/upi', {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
   async lookupNumber(phoneNumber) {
-    return this.request('/api/scan/number', {
+    return this.request('/scan/number', {
       method: 'POST',
       body: JSON.stringify({ phone_number: phoneNumber }),
     });
@@ -70,28 +73,33 @@ class ApiService {
 
   // --- Community endpoints ---
   async submitReport(data) {
-    return this.request('/api/community/report', {
+    return this.request('/community/report', {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
   async getTrending() {
-    return this.request('/api/community/trending');
+    return this.request('/community/trending');
   }
 
   async getHeatmap() {
-    return this.request('/api/community/heatmap');
+    return this.request('/community/heatmap');
   }
 
   // --- Dashboard endpoints ---
   async getDashboardStats() {
-    return this.request('/api/dashboard/stats');
+    return this.request('/dashboard/stats');
   }
 
   async getRecentActivity() {
-    return this.request('/api/dashboard/recent');
+    return this.request('/dashboard/recent');
   }
 }
 
 export const api = new ApiService();
+
+function updateOfflineBadge(isOffline) {
+  const badge = document.getElementById('offline-badge');
+  if (badge) badge.hidden = !isOffline;
+}

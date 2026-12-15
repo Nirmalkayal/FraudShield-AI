@@ -4,6 +4,15 @@
  * Draws pie chart and trend line chart on HTML5 canvas.
  */
 
+const SAMPLE_SCAM_MIX = [
+  { label: 'Digital Arrest', value: 28, color: '#f43f5e' },
+  { label: 'KYC / Banking', value: 22, color: '#3b82f6' },
+  { label: 'UPI Fraud', value: 18, color: '#f59e0b' },
+  { label: 'Phishing Links', value: 14, color: '#8b5cf6' },
+  { label: 'Lottery Scam', value: 10, color: '#06b6d4' },
+  { label: 'Job / Investment', value: 8, color: '#10b981' },
+];
+
 /**
  * Draw an animated donut/pie chart for scam type distribution
  */
@@ -21,14 +30,7 @@ export function drawPieChart(canvasId, legendId) {
   canvas.style.height = size + 'px';
   ctx.scale(dpr, dpr);
 
-  const data = [
-    { label: 'Digital Arrest', value: 28, color: '#f43f5e' },
-    { label: 'KYC / Banking', value: 22, color: '#3b82f6' },
-    { label: 'UPI Fraud', value: 18, color: '#f59e0b' },
-    { label: 'Phishing Links', value: 14, color: '#8b5cf6' },
-    { label: 'Lottery Scam', value: 10, color: '#06b6d4' },
-    { label: 'Job / Investment', value: 8, color: '#10b981' },
-  ];
+  const data = SAMPLE_SCAM_MIX;
 
   const total = data.reduce((sum, d) => sum + d.value, 0);
   const cx = size / 2;

@@ -73,44 +73,6 @@ function initNavigation() {
 // =============================================
 // HERO COUNTER ANIMATION
 // =============================================
-function initHeroCounters() {
-  const counters = document.querySelectorAll('.hero__stat-number');
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        animateCounters(counters);
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.5 });
-
-  const heroStats = document.getElementById('hero-stats');
-  if (heroStats) observer.observe(heroStats);
-}
-
-function animateCounters(counters) {
-  counters.forEach(counter => {
-    const target = parseInt(counter.dataset.target, 10);
-    const duration = 2000;
-    const startTime = performance.now();
-
-    function update(currentTime) {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      // Ease-out cubic
-      const ease = 1 - Math.pow(1 - progress, 3);
-      const current = Math.round(ease * target);
-      counter.textContent = current.toLocaleString();
-
-      if (progress < 1) {
-        requestAnimationFrame(update);
-      }
-    }
-    requestAnimationFrame(update);
-  });
-}
-
 // =============================================
 // SCAN CENTER
 // =============================================
@@ -169,16 +131,11 @@ async function handleTextScan() {
   resultEl.innerHTML = renderLoading('Analyzing text for scam patterns...');
 
   try {
-    let result = await api.scanText(text);
-    if (!result) {
-      // Demo mode — determine if the text looks like a scam
-      const scamKeywords = ['otp', 'kyc', 'arrest', 'block', 'police', 'cbi', 'urgent', 'parcel', 'aadhaar', 'refund', 'upi pin'];
-      const isScammy = scamKeywords.some(k => text.toLowerCase().includes(k));
-      result = isScammy ? demoData.textScan.scam : demoData.textScan.safe;
-    }
+    const result = await api.scanText(text);
+    if (!result) return renderScannerError(resultEl, handleTextScan);
     resultEl.innerHTML = renderTextResult(result);
-  } catch (err) {
-    resultEl.innerHTML = renderTextResult(demoData.textScan.scam);
+  } catch {
+    renderScannerError(resultEl, handleTextScan);
   }
 }
 
@@ -190,15 +147,11 @@ async function handleURLScan() {
   resultEl.innerHTML = renderLoading('Scanning URL for phishing indicators...');
 
   try {
-    let result = await api.scanURL(url);
-    if (!result) {
-      const trusted = ['sbi.co.in', 'onlinesbi.sbi', 'hdfcbank.com', 'icicibank.com', 'google.com', 'paytm.com'];
-      const isSafe = trusted.some(d => url.includes(d));
-      result = isSafe ? demoData.urlScan.safe : demoData.urlScan.phishing;
-    }
+    const result = await api.scanURL(url);
+    if (!result) return renderScannerError(resultEl, handleURLScan);
     resultEl.innerHTML = renderURLResult(result);
-  } catch (err) {
-    resultEl.innerHTML = renderURLResult(demoData.urlScan.phishing);
+  } catch {
+    renderScannerError(resultEl, handleURLScan);
   }
 }
 
@@ -221,15 +174,11 @@ async function handleUPIScan() {
   };
 
   try {
-    let result = await api.scanUPI(data);
-    if (!result) {
-      const scamWords = ['receive', 'refund', 'cashback', 'qr', 'scan', 'otp', 'pin'];
-      const isSuspicious = scamWords.some(w => (context || '').toLowerCase().includes(w)) || isNew;
-      result = isSuspicious ? demoData.upiScan.fraud : demoData.upiScan.safe;
-    }
+    const result = await api.scanUPI(data);
+    if (!result) return renderScannerError(resultEl, handleUPIScan);
     resultEl.innerHTML = renderUPIResult(result);
-  } catch (err) {
-    resultEl.innerHTML = renderUPIResult(demoData.upiScan.fraud);
+  } catch {
+    renderScannerError(resultEl, handleUPIScan);
   }
 }
 
@@ -241,41 +190,22 @@ async function handlePhoneLookup() {
   resultEl.innerHTML = renderLoading('Looking up phone number in fraud database...');
 
   try {
-    let result = await api.lookupNumber(phone);
-    if (!result) {
-      // Demo mode — check against trending numbers
-      const match = demoData.trending.find(t => phone.includes(t.phone_number.replace(/[^\d]/g, '').slice(-10)));
-      if (match) {
-        result = {
-          found: true,
-          phone_number: match.phone_number,
-          risk_score: match.risk_score,
-          risk_level: match.risk_score >= 80 ? 'critical' : match.risk_score >= 60 ? 'high' : 'medium',
-          total_reports: match.report_count,
-          scam_types: match.scam_types,
-          first_reported: new Date(Date.now() - 30 * 86400000).toISOString(),
-          last_reported: match.last_reported,
-          verdict: 'scam',
-        };
-      } else {
-        result = {
-          found: false,
-          phone_number: phone,
-          risk_score: 0,
-          risk_level: 'low',
-          total_reports: 0,
-          scam_types: [],
-          verdict: 'safe',
-        };
-      }
-    }
+    const result = await api.lookupNumber(phone);
+    if (!result) return renderScannerError(resultEl, handlePhoneLookup);
     resultEl.innerHTML = renderPhoneResult(result);
-  } catch (err) {
-    resultEl.innerHTML = renderPhoneResult({
-      found: false, phone_number: phone, risk_score: 0,
-      risk_level: 'low', total_reports: 0, scam_types: [], verdict: 'safe',
-    });
+  } catch {
+    renderScannerError(resultEl, handlePhoneLookup);
   }
+}
+
+function renderScannerError(resultEl, retryHandler) {
+  resultEl.innerHTML = `
+    <div class="result-card">
+      <div class="result-card__section-title">Could not reach the scanner</div>
+      <button class="btn btn--secondary" type="button" data-scanner-retry>Retry</button>
+    </div>
+  `;
+  resultEl.querySelector('[data-scanner-retry]')?.addEventListener('click', retryHandler);
 }
 
 // =============================================
@@ -284,10 +214,10 @@ async function handlePhoneLookup() {
 async function initDashboard() {
   // Load stats
   try {
-    const stats = await api.getDashboardStats() || demoData.stats;
+    const stats = await api.getDashboardStats() || { source: 'unavailable' };
     updateDashboardStats(stats);
   } catch {
-    updateDashboardStats(demoData.stats);
+    updateDashboardStats({ source: 'unavailable' });
   }
 
   // Load activity feed
@@ -321,14 +251,19 @@ function initCharts() {
 }
 
 function updateDashboardStats(stats) {
+  const unavailable = stats.source === 'unavailable';
   const set = (id, val) => {
     const el = document.getElementById(id);
-    if (el) el.textContent = typeof val === 'number' ? val.toLocaleString() : val;
+    if (el) el.textContent = unavailable ? '—' : (typeof val === 'number' ? val.toLocaleString() : val);
   };
   set('stat-total-scans', stats.total_scans);
   set('stat-threats', stats.threats_blocked);
   set('stat-reports', stats.community_reports);
-  set('stat-rate', stats.threat_rate + '%');
+  set('stat-rate', `${stats.threat_rate ?? 0}%`);
+  set('hero-scans', stats.today_scans);
+  set('hero-threats', stats.threats_blocked);
+  set('hero-reports', stats.community_reports);
+  set('hero-states', stats.states_protected);
 }
 
 function renderActivityFeed(items) {
@@ -370,14 +305,43 @@ function renderActivityFeed(items) {
 // =============================================
 async function initFraudMap() {
   try {
-    const data = await api.getHeatmap() || demoData.heatmap;
+    const response = await api.getHeatmap();
+    const data = response || demoData.heatmap;
+    showHeatmapSampleNote(!response || isSampleHeatmap(response));
     renderIndiaMap(data, (stateName, stateData) => {
       renderStateDetail(stateName, stateData);
     });
   } catch {
+    showHeatmapSampleNote(true);
     renderIndiaMap(demoData.heatmap, (stateName, stateData) => {
       renderStateDetail(stateName, stateData);
     });
+  }
+}
+
+function isSampleHeatmap(data) {
+  const sampleByState = new Map(demoData.heatmap.map(item => [item.state, item]));
+  return data.length > 0 && data.every(item => {
+    const sample = sampleByState.get(item.state);
+    return sample && sample.report_count === item.report_count &&
+      sample.top_scam_type === item.top_scam_type && sample.risk_level === item.risk_level;
+  });
+}
+
+function showHeatmapSampleNote(isSample) {
+  const map = document.getElementById('india-map-container');
+  if (!map) return;
+  let note = document.getElementById('heatmap-sample-note');
+  if (isSample) {
+    if (!note) {
+      note = document.createElement('p');
+      note.id = 'heatmap-sample-note';
+      note.className = 'data-caption';
+      note.textContent = 'Sample data';
+      map.before(note);
+    }
+  } else {
+    note?.remove();
   }
 }
 
@@ -557,7 +521,6 @@ function initPwaInstall() {
 // =============================================
 document.addEventListener('DOMContentLoaded', () => {
   initNavigation();
-  initHeroCounters();
   initScanCenter();
   initDashboard();
   initFraudMap();

@@ -83,19 +83,19 @@
       </p>
       <div class="hero__stats" id="hero-stats">
         <div class="hero__stat">
-          <span class="hero__stat-number" data-target="1247">0</span>
+          <span class="hero__stat-number" id="hero-scans">—</span>
           <span class="hero__stat-label">Scans Today</span>
         </div>
         <div class="hero__stat">
-          <span class="hero__stat-number" data-target="342">0</span>
+          <span class="hero__stat-number" id="hero-threats">—</span>
           <span class="hero__stat-label">Threats Blocked</span>
         </div>
         <div class="hero__stat">
-          <span class="hero__stat-number" data-target="589">0</span>
+          <span class="hero__stat-number" id="hero-reports">—</span>
           <span class="hero__stat-label">Community Reports</span>
         </div>
         <div class="hero__stat">
-          <span class="hero__stat-number" data-target="27">0</span>
+          <span class="hero__stat-number" id="hero-states">—</span>
           <span class="hero__stat-label">States Protected</span>
         </div>
       </div>
@@ -437,31 +437,31 @@
         <div class="stat-card__icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </div>
-        <div class="stat-card__value" id="stat-total-scans">1,247</div>
+        <div class="stat-card__value" id="stat-total-scans">—</div>
         <div class="stat-card__label">Total Scans</div>
-        <div class="stat-card__trend stat-card__trend--up">↑ 12% this week</div>
+        <div class="stat-card__trend">Total recorded scans</div>
       </div>
       <div class="stat-card stat-card--threats">
         <div class="stat-card__icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         </div>
-        <div class="stat-card__value" id="stat-threats">342</div>
+        <div class="stat-card__value" id="stat-threats">—</div>
         <div class="stat-card__label">Threats Blocked</div>
-        <div class="stat-card__trend stat-card__trend--down">↓ 5% vs last week</div>
+        <div class="stat-card__trend">Recorded threat scans</div>
       </div>
       <div class="stat-card stat-card--reports">
         <div class="stat-card__icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         </div>
-        <div class="stat-card__value" id="stat-reports">589</div>
+        <div class="stat-card__value" id="stat-reports">—</div>
         <div class="stat-card__label">Community Reports</div>
-        <div class="stat-card__trend stat-card__trend--up">↑ 23% growth</div>
+        <div class="stat-card__trend">Submitted to the database</div>
       </div>
       <div class="stat-card stat-card--rate">
         <div class="stat-card__icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
         </div>
-        <div class="stat-card__value" id="stat-rate">27.4%</div>
+        <div class="stat-card__value" id="stat-rate">—</div>
         <div class="stat-card__label">Threat Rate</div>
         <div class="stat-card__trend">Across all scans</div>
       </div>
@@ -474,6 +474,7 @@
           <canvas id="chart-pie" width="280" height="280"></canvas>
           <div class="chart-card__legend" id="pie-legend"></div>
         </div>
+        <p class="data-caption">Sample distribution</p>
       </div>
       <div class="chart-card">
         <h3 class="chart-card__title">Daily Scan Trends (Last 7 Days)</h3>
@@ -505,7 +506,7 @@
         <div class="fraud-map__legend-item"><span class="legend-dot legend-dot--low"></span> Low (&lt;50)</div>
       </div>
       <div class="fraud-map__map-wrapper" id="india-map-container">
-        <!-- SVG map rendered by JS -->
+        <!-- Map and sample data note are rendered by JavaScript -->
       </div>
       <div class="fraud-map__details" id="map-details">
         <div class="fraud-map__details-placeholder">
@@ -610,5 +611,6 @@
   </footer>
 
   <script type="module" src="/src/main.js"></script>
+  <div id="offline-badge" class="offline-badge" role="status" hidden>Demo data: backend not reachable</div>
 </body>
 </html>

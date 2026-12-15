@@ -168,6 +168,10 @@ class FraudIntelligenceService:
             threats_blocked = await database.scan_results.count_documents({"is_threat": True})
             total_reports = await database.fraud_reports.count_documents({})
             total_users = await database.users.count_documents({})
+            states_protected = len(await database.fraud_reports.distinct(
+                "location.state",
+                {"location.state": {"$nin": [None, ""]}},
+            ))
 
             # Recent threat rate
             today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0)
@@ -179,26 +183,28 @@ class FraudIntelligenceService:
             )
 
             return {
-                "total_scans": total_scans or 1247,
-                "threats_blocked": threats_blocked or 342,
-                "community_reports": total_reports or 589,
-                "active_users": total_users or 156,
-                "today_scans": today_scans or 47,
-                "today_threats": today_threats or 12,
-                "threat_rate": round(
-                    (threats_blocked or 342) / max(total_scans or 1247, 1) * 100, 1
-                ),
+                "total_scans": total_scans,
+                "threats_blocked": threats_blocked,
+                "community_reports": total_reports,
+                "active_users": total_users,
+                "today_scans": today_scans,
+                "today_threats": today_threats,
+                "states_protected": states_protected,
+                "threat_rate": round(threats_blocked / total_scans * 100, 1) if total_scans else 0.0,
+                "source": "database",
             }
         except Exception:
-            # Return demo data if DB not available
+            # Preserve the statistics shape while indicating unavailable data.
             return {
-                "total_scans": 1247,
-                "threats_blocked": 342,
-                "community_reports": 589,
-                "active_users": 156,
-                "today_scans": 47,
-                "today_threats": 12,
-                "threat_rate": 27.4,
+                "total_scans": 0,
+                "threats_blocked": 0,
+                "community_reports": 0,
+                "active_users": 0,
+                "today_scans": 0,
+                "today_threats": 0,
+                "states_protected": 0,
+                "threat_rate": 0.0,
+                "source": "unavailable",
             }
 
 
