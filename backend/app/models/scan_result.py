@@ -117,7 +117,7 @@ class UPIScanResult(BaseModel):
 
 class NumberLookupRequest(BaseModel):
     """Schema for phone number risk lookup."""
-    phone_number: str = Field(..., min_length=10, max_length=15)
+    phone_number: str = Field(..., pattern=r"^\+?\d{10,15}$")
 
 
 class NumberLookupResult(BaseModel):

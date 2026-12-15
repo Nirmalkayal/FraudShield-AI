@@ -120,7 +120,7 @@ function initScanCenter() {
   // Phone lookup
   document.getElementById('scan-phone-btn')?.addEventListener('click', handlePhoneLookup);
   document.getElementById('phone-example-btn')?.addEventListener('click', () => {
-    document.getElementById('phone-input').value = '+91-98765-43210';
+    document.getElementById('phone-input').value = '+919876543210';
   });
 }
 
@@ -162,7 +162,8 @@ async function handleUPIScan() {
   const context = document.getElementById('upi-context')?.value?.trim();
   const isNew = document.getElementById('upi-new-recipient')?.checked;
 
-  if (!recipient || !amount) return showToast('Please fill in recipient and amount', 'error');
+  if (!recipient) return showToast('Please enter a recipient UPI ID', 'error');
+  if (!Number.isFinite(amount) || amount <= 0) return showToast('Amount must be greater than 0', 'error');
 
   const resultEl = document.getElementById('upi-result');
   resultEl.innerHTML = renderLoading('Checking transaction for fraud indicators...');
@@ -186,6 +187,9 @@ async function handleUPIScan() {
 async function handlePhoneLookup() {
   const phone = document.getElementById('phone-input')?.value?.trim();
   if (!phone) return showToast('Please enter a phone number', 'error');
+  if (!/^\+?\d{10,15}$/.test(phone)) {
+    return showToast('Enter a valid phone number with 10 to 15 digits and an optional leading +', 'error');
+  }
 
   const resultEl = document.getElementById('phone-result');
   resultEl.innerHTML = renderLoading('Looking up phone number in fraud database...');

@@ -41,7 +41,7 @@ class Location(BaseModel):
 
 class FraudReportCreate(BaseModel):
     """Schema for creating a new fraud report."""
-    phone_number: str = Field(..., min_length=10, max_length=15)
+    phone_number: str = Field(..., pattern=r"^\+?\d{10,15}$")
     scam_type: ScamType
     description: str = Field(..., min_length=10, max_length=2000)
     location: Optional[Location] = None

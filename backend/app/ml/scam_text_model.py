@@ -216,7 +216,7 @@ class ScamTextClassifier:
 
         for category, keywords in self.scam_keywords.items():
             for keyword, weight in keywords.items():
-                if keyword.lower() in text_lower:
+                if re.search(r"\b" + re.escape(keyword.lower()) + r"\b", text_lower):
                     found.append((keyword, category, weight))
 
         return found
@@ -227,7 +227,7 @@ class ScamTextClassifier:
         urgency_score = 0.0
 
         for pattern, weight in self.urgency_patterns.items():
-            if pattern.lower() in text_lower:
+            if re.search(r"\b" + re.escape(pattern.lower()) + r"\b", text_lower):
                 urgency_score += weight
 
         return min(urgency_score, 1.0)

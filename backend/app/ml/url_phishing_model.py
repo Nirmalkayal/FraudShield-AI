@@ -19,6 +19,28 @@ from app.models.scan_result import (
 )
 
 
+def _registrable_domain(host: str) -> str:
+    """Return the registrable portion of a hostname using the supported suffixes."""
+    normalized = host.lower()
+    if normalized.startswith("www."):
+        normalized = normalized[4:]
+    labels = normalized.split(".")
+    if len(labels) >= 3 and ".".join(labels[-2:]) in {
+        "co.in", "net.in", "org.in", "gov.in", "ac.in", "nic.in", "co.uk"
+    }:
+        return ".".join(labels[-3:])
+    return ".".join(labels[-2:]) if len(labels) >= 2 else normalized
+
+
+def _is_official(host: str, official_domains: List[str]) -> bool:
+    """Match only an official host or a subdomain of an official host."""
+    normalized = host.lower()
+    return any(
+        normalized == official.lower() or normalized.endswith("." + official.lower())
+        for official in official_domains
+    )
+
+
 class URLPhishingDetector:
     """
     Phishing URL detector using lexical feature analysis.
@@ -106,6 +128,7 @@ class URLPhishingDetector:
         features = {
             "url_length": len(url),
             "domain": domain_clean,
+            "registrable_domain": _registrable_domain(domain_clean),
             "path": path,
             "has_https": parsed.scheme == "https",
             "domain_length": len(domain_clean),
@@ -139,7 +162,7 @@ class URLPhishingDetector:
             brand_keyword = brand.lower()
             if brand_keyword in domain_lower:
                 # But is NOT the official domain
-                if not any(domain_lower.endswith(official) for official in official_domains):
+                if not _is_official(domain_lower, official_domains):
                     issues.append((
                         brand,
                         f'Domain contains "{brand}" but is NOT the official {brand} website. '
@@ -279,7 +302,7 @@ class URLPhishingDetector:
         # --- Check 11: Trusted domain verification ---
         is_known_trusted = False
         for brand, official_domains in self.trusted_domains.items():
-            if any(domain.endswith(d) for d in official_domains):
+            if _is_official(features["registrable_domain"], official_domains):
                 is_known_trusted = True
                 break
 
@@ -288,6 +311,9 @@ class URLPhishingDetector:
 
         # Calculate final risk score (0-100)
         risk_score = round(min(risk_points, 100), 1)
+        has_brand_impersonation = bool(brand_issues)
+        if has_brand_impersonation:
+            risk_score = max(risk_score, 60.0)
 
         # Determine risk level and verdict
         if risk_score >= 70:
@@ -306,6 +332,9 @@ class URLPhishingDetector:
             risk_level = RiskLevel.LOW
             verdict = Verdict.SAFE
             is_phishing = False
+
+        if has_brand_impersonation:
+            is_phishing = True
 
         # Confidence based on number and severity of issues found
         confidence = min(0.3 + (len(issues) * 0.12), 0.98)
