@@ -185,7 +185,8 @@ export function renderUPIResult(result) {
  * Render phone number lookup result
  */
 export function renderPhoneResult(result) {
-  if (!result.found) {
+  const reports = result.total_reports ?? 0;
+  if (reports === 0) {
     return `
       <div class="result-card result-card--safe">
         <div class="result-card__header">
@@ -207,7 +208,9 @@ export function renderPhoneResult(result) {
     `;
   }
 
-  const typeTags = result.scam_types?.map(t =>
+  const verdict = result.risk_level === 'critical' ? 'scam' : result.risk_level === 'high' ? 'dangerous' : 'suspicious';
+
+  const typeTags = result.scam_categories?.map(t =>
     `<span class="keyword-tag keyword-tag--high">${t.replace(/_/g, ' ')}</span>`
   ).join('') || '';
 
@@ -222,13 +225,13 @@ export function renderPhoneResult(result) {
     : '';
 
   return `
-    <div class="result-card result-card--${result.verdict}">
+    <div class="result-card result-card--${verdict}">
       <div class="result-card__header">
-        <span class="result-card__verdict verdict--${result.verdict}">
-          ${getVerdictIcon(result.verdict)} ${result.verdict}
+        <span class="result-card__verdict verdict--${verdict}">
+          ${getVerdictIcon(verdict)} ${verdict}
         </span>
         <span style="font-size: 0.8rem; color: var(--text-muted);">
-          ${result.total_reports} report${result.total_reports !== 1 ? 's' : ''}
+          ${reports} report${reports !== 1 ? 's' : ''}
         </span>
       </div>
 
@@ -250,12 +253,23 @@ export function renderPhoneResult(result) {
 
       <div class="result-card__section">
         <div class="result-card__recommendation">
-          ⚠️ This number has been reported ${result.total_reports} time${result.total_reports !== 1 ? 's' : ''}. 
+          ⚠️ This number has been reported ${reports} time${reports !== 1 ? 's' : ''}.
           Do NOT share OTP, UPI PIN, or personal details. Report to Cybercrime helpline: 1930
         </div>
       </div>
     </div>
   `;
+}
+
+export function showScannerError(container, retryHandler, message = 'Could not reach the scanner') {
+  container.innerHTML = `
+    <div class="result-card">
+      <div class="result-card__section-title" data-scanner-error-message></div>
+      <button class="btn btn--secondary" type="button" data-scanner-retry>Retry</button>
+    </div>
+  `;
+  container.querySelector('[data-scanner-error-message]').textContent = message;
+  container.querySelector('[data-scanner-retry]')?.addEventListener('click', retryHandler);
 }
 
 /**

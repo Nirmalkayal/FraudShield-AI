@@ -4,9 +4,8 @@
  * India-specific scam call dialog simulations with dynamic threat analysis.
  */
 
-import { api } from '../services/api.js';
-import { demoData } from '../data/demo.js';
-import { renderTextResult, renderLoading } from './results.js';
+import { api, getApiErrorMessage } from '../services/api.js';
+import { renderTextResult, renderLoading, showScannerError } from './results.js';
 
 // Pre-configured Indian scam call script scenarios for demonstration
 const SCAM_SCRIPTS = {
@@ -207,16 +206,19 @@ class LiveCallScanner {
     }
 
     try {
-      let result = await api.scanText(text);
+      const result = await api.scanText(text);
       if (!result) {
-        // Run local fallback if backend is offline
-        const scamKeywords = ['otp', 'kyc', 'arrest', 'block', 'police', 'cbi', 'urgent', 'parcel', 'aadhaar', 'refund', 'upi pin', 'anydesk', 'remote'];
-        const isScam = scamKeywords.some(k => text.toLowerCase().includes(k));
-        result = isScam ? demoData.textScan.scam : demoData.textScan.safe;
+        return showScannerError(this.resultPanel, () => {
+          this.lastAnalyzedLength = Math.max(0, text.length - 1);
+          this.analyzeLiveText(text);
+        });
       }
       this.resultPanel.innerHTML = renderTextResult(result);
     } catch (err) {
-      console.error("Live analysis failed:", err);
+      showScannerError(this.resultPanel, () => {
+        this.lastAnalyzedLength = Math.max(0, text.length - 1);
+        this.analyzeLiveText(text);
+      }, getApiErrorMessage(err));
     }
   }
 

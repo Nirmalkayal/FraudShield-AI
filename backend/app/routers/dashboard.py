@@ -49,28 +49,7 @@ async def get_recent_activity(limit: int = 10):
             for r in results
         ]
     except Exception:
-        # Return demo data
-        from datetime import datetime, timezone, timedelta
-        now = datetime.now(timezone.utc)
-        return [
-            {
-                "id": f"demo_{i}",
-                "scan_type": ["text", "url", "upi", "text", "url"][i % 5],
-                "is_threat": i % 3 == 0,
-                "risk_score": [85, 12, 67, 94, 23][i % 5],
-                "risk_level": ["critical", "low", "high", "critical", "low"][i % 5],
-                "verdict": ["scam", "safe", "dangerous", "scam", "safe"][i % 5],
-                "input_preview": [
-                    "Your bank account will be blocked...",
-                    "https://example.com/safe-page",
-                    "UPI payment to unknown@paytm",
-                    "Digital arrest warrant issued...",
-                    "https://onlinesbi.sbi/login",
-                ][i % 5],
-                "created_at": (now - timedelta(minutes=i * 15)).isoformat(),
-            }
-            for i in range(min(limit, 5))
-        ]
+        return []
 
 
 def _truncate_input(input_data) -> str:

@@ -122,44 +122,7 @@ class FraudIntelligenceService:
                 for r in results
             ]
         except Exception:
-            # Return demo data
-            return [
-                {
-                    "phone_number": "+91-98765-43210",
-                    "report_count": 47,
-                    "scam_types": ["digital_arrest", "impersonation"],
-                    "risk_score": 94,
-                    "last_reported": datetime.now(timezone.utc).isoformat(),
-                },
-                {
-                    "phone_number": "+91-87654-32109",
-                    "report_count": 31,
-                    "scam_types": ["kyc_scam", "financial_fraud"],
-                    "risk_score": 88,
-                    "last_reported": datetime.now(timezone.utc).isoformat(),
-                },
-                {
-                    "phone_number": "+91-76543-21098",
-                    "report_count": 28,
-                    "scam_types": ["lottery_scam"],
-                    "risk_score": 82,
-                    "last_reported": datetime.now(timezone.utc).isoformat(),
-                },
-                {
-                    "phone_number": "+91-65432-10987",
-                    "report_count": 19,
-                    "scam_types": ["upi_fraud"],
-                    "risk_score": 76,
-                    "last_reported": datetime.now(timezone.utc).isoformat(),
-                },
-                {
-                    "phone_number": "+91-54321-09876",
-                    "report_count": 14,
-                    "scam_types": ["job_scam", "phishing"],
-                    "risk_score": 68,
-                    "last_reported": datetime.now(timezone.utc).isoformat(),
-                },
-            ]
+            return []
 
     async def get_dashboard_stats(self) -> Dict:
         """Get aggregate dashboard statistics."""

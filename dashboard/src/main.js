@@ -11,7 +11,7 @@
  */
 
 import './style.css';
-import { api } from './services/api.js';
+import { api, getApiErrorMessage } from './services/api.js';
 import { demoData, exampleInputs } from './data/demo.js';
 import {
   renderTextResult,
@@ -19,6 +19,7 @@ import {
   renderUPIResult,
   renderPhoneResult,
   renderLoading,
+  showScannerError,
 } from './components/results.js';
 import { renderIndiaMap, renderStateDetail } from './components/india-map.js';
 import { drawPieChart, drawTrendChart } from './components/charts.js';
@@ -132,10 +133,10 @@ async function handleTextScan() {
 
   try {
     const result = await api.scanText(text);
-    if (!result) return renderScannerError(resultEl, handleTextScan);
+    if (!result) return showScannerError(resultEl, handleTextScan);
     resultEl.innerHTML = renderTextResult(result);
-  } catch {
-    renderScannerError(resultEl, handleTextScan);
+  } catch (err) {
+    showScannerError(resultEl, handleTextScan, getApiErrorMessage(err));
   }
 }
 
@@ -148,10 +149,10 @@ async function handleURLScan() {
 
   try {
     const result = await api.scanURL(url);
-    if (!result) return renderScannerError(resultEl, handleURLScan);
+    if (!result) return showScannerError(resultEl, handleURLScan);
     resultEl.innerHTML = renderURLResult(result);
-  } catch {
-    renderScannerError(resultEl, handleURLScan);
+  } catch (err) {
+    showScannerError(resultEl, handleURLScan, getApiErrorMessage(err));
   }
 }
 
@@ -175,10 +176,10 @@ async function handleUPIScan() {
 
   try {
     const result = await api.scanUPI(data);
-    if (!result) return renderScannerError(resultEl, handleUPIScan);
+    if (!result) return showScannerError(resultEl, handleUPIScan);
     resultEl.innerHTML = renderUPIResult(result);
-  } catch {
-    renderScannerError(resultEl, handleUPIScan);
+  } catch (err) {
+    showScannerError(resultEl, handleUPIScan, getApiErrorMessage(err));
   }
 }
 
@@ -191,21 +192,11 @@ async function handlePhoneLookup() {
 
   try {
     const result = await api.lookupNumber(phone);
-    if (!result) return renderScannerError(resultEl, handlePhoneLookup);
+    if (!result) return showScannerError(resultEl, handlePhoneLookup);
     resultEl.innerHTML = renderPhoneResult(result);
-  } catch {
-    renderScannerError(resultEl, handlePhoneLookup);
+  } catch (err) {
+    showScannerError(resultEl, handlePhoneLookup, getApiErrorMessage(err));
   }
-}
-
-function renderScannerError(resultEl, retryHandler) {
-  resultEl.innerHTML = `
-    <div class="result-card">
-      <div class="result-card__section-title">Could not reach the scanner</div>
-      <button class="btn btn--secondary" type="button" data-scanner-retry>Retry</button>
-    </div>
-  `;
-  resultEl.querySelector('[data-scanner-retry]')?.addEventListener('click', retryHandler);
 }
 
 // =============================================
@@ -222,10 +213,10 @@ async function initDashboard() {
 
   // Load activity feed
   try {
-    const activity = await api.getRecentActivity() || demoData.recentActivity;
+    const activity = await api.getRecentActivity() || [];
     renderActivityFeed(activity);
   } catch {
-    renderActivityFeed(demoData.recentActivity);
+    renderActivityFeed([]);
   }
 
   // Draw charts
@@ -269,6 +260,10 @@ function updateDashboardStats(stats) {
 function renderActivityFeed(items) {
   const feed = document.getElementById('activity-feed');
   if (!feed) return;
+  if (!items.length) {
+    feed.innerHTML = '<div class="empty-state">No scans yet</div>';
+    return;
+  }
 
   const typeIcons = { text: '💬', url: '🔗', upi: '💳' };
   const verdictColors = {
@@ -351,10 +346,10 @@ function showHeatmapSampleNote(isSample) {
 async function initCommunity() {
   // Load trending
   try {
-    const trending = await api.getTrending() || demoData.trending;
+    const trending = await api.getTrending() || [];
     renderTrending(trending);
   } catch {
-    renderTrending(demoData.trending);
+    renderTrending([]);
   }
 
   // Report form
@@ -364,6 +359,10 @@ async function initCommunity() {
 function renderTrending(items) {
   const list = document.getElementById('trending-list');
   if (!list) return;
+  if (!items.length) {
+    list.innerHTML = '<div class="empty-state">No trending numbers yet</div>';
+    return;
+  }
 
   const scoreColors = (score) => {
     if (score >= 80) return 'var(--risk-critical)';
@@ -412,12 +411,12 @@ async function handleReport(e) {
     if (result) {
       showToast('Report submitted successfully! Thank you.', 'success');
     } else {
-      showToast('Report recorded (demo mode). Thank you!', 'success');
+      showToast('Could not submit report. Please try again.', 'error');
+      return;
     }
     e.target.reset();
   } catch (err) {
-    showToast('Report recorded (demo mode). Thank you!', 'success');
-    e.target.reset();
+    showToast(getApiErrorMessage(err), 'error');
   }
 }
 
