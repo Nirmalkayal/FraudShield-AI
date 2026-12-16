@@ -60,6 +60,7 @@ class LiveCallScanner {
     this.simTimeoutIds = [];
     this.accumulatedText = "";
     this.lastAnalyzedLength = 0;
+    this.lastError = null;
   }
 
   init() {
@@ -114,7 +115,7 @@ class LiveCallScanner {
       this.isRecording = false;
       this.micBtn.classList.remove('recording');
       this.micBtn.querySelector('span').textContent = "Start Live Call Scan";
-      if (!this.isSimulating) {
+      if (!this.isSimulating && !this.lastError) {
         this.statusEl.textContent = "Status: Idle";
         this.statusEl.className = "livecall-status";
         this.pulseDot.style.display = 'none';
@@ -143,10 +144,11 @@ class LiveCallScanner {
     this.recognition.onerror = (event) => {
       console.error("Speech recognition error:", event.error);
       if (event.error === 'not-allowed') {
-        this.statusEl.textContent = "Mic Permission Denied";
+        this.lastError = "Mic Permission Denied";
       } else {
-        this.statusEl.textContent = `Error: ${event.error}`;
+        this.lastError = `Error: ${event.error}`;
       }
+      this.statusEl.textContent = this.lastError;
       this.stopAll();
     };
   }
@@ -157,7 +159,9 @@ class LiveCallScanner {
     if (this.isRecording) {
       this.recognition.stop();
     } else {
+      this.lastError = null;
       this.accumulatedText = "";
+      this.lastAnalyzedLength = 0;
       this.transcriptBody.innerHTML = '';
       this.resultPanel.innerHTML = `
         <div class="result-card result-card--safe" style="text-align: center; padding: 2rem;">
@@ -224,6 +228,7 @@ class LiveCallScanner {
 
   startSimulation() {
     this.stopAll();
+    this.lastError = null;
 
     const scriptKey = this.scriptSelect.value;
     const script = SCAM_SCRIPTS[scriptKey];
