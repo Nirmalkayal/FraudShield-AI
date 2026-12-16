@@ -13,14 +13,14 @@ graph TB
         ROUTER[API Routers]
         AUTH[Auth Middleware]
         
-        subgraph AI["🤖 AI Engine"]
-            NLP[Scam Text Classifier<br/>NLP + Keywords]
+        subgraph AI["🤖 Detection Rules"]
+            NLP[Scam Text Classifier<br/>Rules + Keywords]
             URL_ML[URL Phishing Detector<br/>Feature Analysis]
             UPI_ML[UPI Fraud Analyzer<br/>Rules + Anomaly]
         end
         
         subgraph Services["📊 Services"]
-            RISK[Risk Scorer<br/>Composite 0-100]
+            RISK[Phone Lookup Scorer<br/>Rule-based Composite 0-100]
             INTEL[Fraud Intelligence<br/>Heatmap + Trends]
         end
     end
@@ -96,7 +96,7 @@ sequenceDiagram
     D-->>U: Phishing analysis
 ```
 
-## AI Model Pipeline
+## Detection Pipeline
 
 ```mermaid
 graph LR
@@ -116,7 +116,7 @@ graph LR
     end
 
     subgraph Scoring["Scoring"]
-        COMP[Composite Score<br/>Weighted average]
+        COMP[Detector risk score<br/>Phone lookup adds community signals]
         RISK_LVL[Risk Level<br/>LOW/MED/HIGH/CRIT]
     end
 

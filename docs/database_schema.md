@@ -5,7 +5,7 @@
 FraudShield uses **MongoDB** as its primary database, chosen for:
 - Flexible schema for heterogeneous fraud report formats
 - Embedded documents for denormalized read patterns
-- Geo-spatial indexing for fraud heatmap queries
+- Report aggregation for state-level heatmap queries
 - Time-series friendly for scan history
 
 ## Collections
@@ -33,7 +33,7 @@ Stores registered user accounts.
 
 ### 2. `fraud_reports`
 
-Community-submitted fraud reports. Each report is auto-analyzed by the AI engine.
+Community-submitted fraud reports. Each report is analyzed by the rule-based detectors.
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -53,7 +53,6 @@ Community-submitted fraud reports. Each report is auto-analyzed by the AI engine
 **Indexes:**
 - `phone_number` — for aggregation queries
 - `(scam_type, created_at)` — compound for trend analysis
-- `location.coordinates` — 2dsphere for geographic queries
 
 ---
 
@@ -85,20 +84,19 @@ Aggregated intelligence per phone number, updated when reports are submitted.
 |-------|------|-------------|
 | `_id` | ObjectId | Primary key |
 | `number` | string | Phone number (unique) |
-| `risk_score` | float | Pre-computed composite risk score |
+| `risk_score` | float | Detector score captured when the number is first added from a report |
 | `total_reports` | int | Number of community reports |
 | `scam_categories` | array | List of reported scam types |
 | `first_reported` | datetime | First report timestamp |
 | `last_reported` | datetime | Most recent report |
 | `report_ids` | array | References to fraud_reports |
-| `ai_classification` | object | Latest AI analysis |
 
 **Indexes:**
 - `number` — unique index for fast lookups
 
 ## Query Patterns
 
-### Top queries (optimized with indexes):
+### Common queries (using available indexes where applicable):
 
 1. **Scan text/URL/UPI** → Write to `scan_results` (insert)
 2. **Phone number lookup** → Read from `phone_numbers` by `number` (indexed)
@@ -106,3 +104,5 @@ Aggregated intelligence per phone number, updated when reports are submitted.
 4. **Fraud heatmap** → Aggregate `fraud_reports` by `location.state`
 5. **Dashboard stats** → Count `scan_results` and `fraud_reports`
 6. **Recent activity** → Read `scan_results` sorted by `created_at` desc
+
+The public `/api/dashboard/recent` response omits `input_data`, so scanned text is not included in the dashboard feed. The database still stores `input_data` for scan records.

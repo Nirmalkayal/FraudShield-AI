@@ -2,7 +2,7 @@
 
 ## Overview
 
-FraudShield AI uses three specialized detection engines, each targeting a different stage of the fraud attack chain. All engines produce a standardized risk score (0-100) with explainability.
+FraudShield AI uses three rule-based detection engines for text, URLs, and UPI transactions. Each produces a risk score; the phone lookup service can combine a detector score with community reports and verifications.
 
 ---
 
@@ -45,12 +45,8 @@ risk_score = (keyword_score × 0.60) + (urgency_score × 0.25) + (structural_sco
 | Impersonation | "calling from bank", "SBI customer care", "TRAI" |
 | Job Scam | "work from home", "daily earning", "join telegram" |
 
-### Upgrade Path
-Replace keyword engine with fine-tuned **DistilBERT** model:
-1. Prepare labeled dataset of 10,000+ Indian scam/legitimate messages
-2. Fine-tune `distilbert-base-uncased` using Hugging Face Trainer
-3. Update `predict()` method to use transformer inference
-4. Keep keyword extraction as a secondary signal
+### Serving and offline model
+The serving path uses these keyword, urgency, and structural rules. A separate TF-IDF and logistic-regression artifact is evaluated offline and is not loaded by the scan endpoint. Its 97% held-out accuracy is on its source spam/ham and fraud/normal task; it misses a UPI collect-request scam and flags a genuine CERT-In advisory. See [the evaluation](model_evaluation.md).
 
 ---
 
@@ -77,13 +73,8 @@ Analyzes URLs for phishing indicators without visiting them. Specializes in dete
 ### Brands Monitored (19 Indian services)
 SBI, HDFC, ICICI, Axis, Kotak, PNB, BOB, Canara, Paytm, PhonePe, GPay, Amazon, Flipkart, RBI, EPFO, Income Tax, Aadhaar, DigiLocker, IRCTC
 
-### Upgrade Path
-Train a **Random Forest** classifier on the PhiUSIIL dataset:
-1. Download dataset (235,000+ URLs with 54 features)
-2. Extract matching lexical features
-3. Train RF with cross-validation
-4. Export model via `joblib`
-5. Use for scoring, keep rule-based checks as safety net
+### Serving implementation
+URL analysis uses lexical features and rules. It parses the submitted URL but does not fetch or resolve it.
 
 ---
 
@@ -108,33 +99,28 @@ Detects UPI-specific fraud patterns including QR code scams, fake refunds, and s
 | "verify upi" | 25 | UPI verification scam |
 | "small amount to verify" | 35 | Micro-transaction verification scam |
 
-### Upgrade Path
-Add **Isolation Forest** anomaly detection:
-1. Collect user transaction history
-2. Features: amount, time_of_day, recipient_frequency, transaction_velocity
-3. Train Isolation Forest on normal transactions
-4. Flag outliers as anomalies
-5. Combine with rule engine scores
+### Serving implementation
+UPI analysis uses the listed rule patterns and amount/context checks; it does not train an anomaly model from transaction history.
 
 ---
 
 ## 4. Risk Scoring Engine
 
 ### Purpose
-Combines AI model outputs with community intelligence into a single, explainable risk score.
+For phone lookups, combines a detector score with community report and verification counts into a rule-based composite score.
 
 ### Formula
 ```
-composite_score = (ai_score × 0.60) + (community_score × 0.25) + (verification_score × 0.15)
+composite_score = (base_score × 0.60) + (community_score × 0.25) + (verification_score × 0.15)
 ```
 
 Where:
-- **AI Score**: Direct output from the relevant AI model (0-100)
+- **Base score**: The phone lookup route currently supplies 50 when community reports exist (0-100 input)
 - **Community Score**: Normalized from report count (1 report = 20pts, 5+ = 100pts)
 - **Verification Score**: Normalized from upvotes (1 verification = 15pts, 7+ = 100pts)
 
 ### Risk Levels
-| Score Range | Level | Verdict |
+| Score Range | Level | Typical interpretation |
 |-------------|-------|---------|
 | 0-30 | LOW | Safe |
 | 31-60 | MEDIUM | Suspicious |
@@ -142,4 +128,4 @@ Where:
 | 86-100 | CRITICAL | Scam |
 
 ### Explainability
-Every risk score includes a `factors` array showing exactly how each signal contributed to the final score, enabling transparency and trust.
+The scorer computes a `factors` array internally. The phone lookup API response does not expose that array; text, URL, and UPI results use their own detector outputs rather than this composite.

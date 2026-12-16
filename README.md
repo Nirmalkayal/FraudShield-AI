@@ -1,8 +1,8 @@
 # 🛡️ FraudShield AI
 
-**AI-Driven Unified Cyber Fraud Prevention and Real-Time Digital Threat Detection System**
+**Rule-based fraud detection and community reporting application**
 
-> An intelligent multi-layer fraud prevention platform for India that protects against scam calls, phishing URLs, UPI fraud, digital arrest scams, and more.
+> A FastAPI backend and Vite dashboard for checking text, URLs, UPI transactions, and reported phone numbers.
 
 ---
 
@@ -15,7 +15,7 @@ India faces an epidemic of digital fraud. People lose money because:
 - They don't understand UPI scams
 - Existing apps only solve ONE piece of the puzzle
 
-**FraudShield AI** is a **unified ecosystem** that breaks the fraud chain at every stage.
+**FraudShield AI** provides one dashboard for text, URL, UPI, and phone-number checks.
 
 ---
 
@@ -35,11 +35,11 @@ India faces an epidemic of digital fraud. People lose money because:
 │  └──────┬───────┘ └──────┬──────┘ └───────┬─────────┘│
 │         │                │                │           │
 ├─────────┴────────────────┴────────────────┴───────────┤
-│                    AI Engine Layer                     │
+│                  Detection Engine Layer                 │
 │  ┌──────────┐ ┌──────────────┐ ┌────────────────────┐│
 │  │Scam Text │ │URL Phishing  │ │  UPI Fraud         ││
 │  │Classifier│ │Detector      │ │  Analyzer          ││
-│  │(NLP)     │ │(Feature ML)  │ │  (Rules+Anomaly)   ││
+│  │(Rules)   │ │(Lexical)     │ │  (Rules)           ││
 │  └──────────┘ └──────────────┘ └────────────────────┘│
 │                                                       │
 │  ┌──────────────────┐  ┌──────────────────────────┐  │
@@ -63,7 +63,7 @@ India faces an epidemic of digital fraud. People lose money because:
 |-----------|-----------|
 | **Backend** | Python 3.11+ / FastAPI |
 | **Database** | MongoDB (Motor async driver) |
-| **AI/NLP** | DistilBERT / Transformers / scikit-learn |
+| **Detection** | Rule-based detectors; TF-IDF + logistic regression for offline evaluation only |
 | **Frontend** | Vite + Vanilla JS |
 | **Auth** | JWT (python-jose + bcrypt) |
 | **Styling** | CSS Custom Properties + Glassmorphism |
@@ -81,9 +81,9 @@ FraudShield (FYP)/
 │   │   ├── models/           # Pydantic schemas
 │   │   ├── routers/          # API routes
 │   │   ├── services/         # Business logic
-│   │   └── ml/               # AI models
+│   │   └── ml/               # Rule detectors and offline model files
 │   ├── requirements.txt
-│   └── .env
+│   └── .env.example
 ├── dashboard/                # Vite web dashboard
 │   ├── index.html
 │   ├── src/
@@ -102,19 +102,24 @@ FraudShield (FYP)/
 ### Prerequisites
 - Python 3.11+
 - Node.js 18+
-- MongoDB (optional — works in demo mode without it)
+- MongoDB (optional; database-backed history and community features require it)
 
 ### Backend
 
 ```bash
 cd backend
-python -m venv venv
+python3 -m venv venv
 source venv/bin/activate  # macOS/Linux
 pip install -r requirements.txt
+cp .env.example .env
+# Set JWT_SECRET_KEY in .env to a long random string.
+# For a local development run instead, set DEBUG=true (uses an ephemeral JWT secret).
 uvicorn app.main:app --reload --port 8000
 ```
 
 API docs: http://localhost:8000/docs
+
+The frontend proxies `/api` to port 8000, so the backend must run there.
 
 ### Dashboard
 
@@ -126,29 +131,44 @@ npm run dev
 
 Dashboard: http://localhost:5173
 
-> **Note**: The dashboard works in **demo mode** even without the backend running, using realistic fallback data.
+Scanner requests show an error card when the backend cannot be reached. Sample map and chart data is labeled in the dashboard.
 
 ---
 
 ## 🤖 AI Models
 
+### What is machine learning here
+
+The served scan path uses rule-based detectors in `backend/app/ml/scam_text_model.py`, `url_phishing_model.py`, and `anomaly_detector.py`. The trained TF-IDF and logistic-regression model in `backend/app/ml/scam_text_model.joblib` is evaluated offline and is not loaded to serve scans. In [the held-out evaluation](docs/model_evaluation.md), its 97% accuracy measures its source spam/ham and fraud/normal labeling task; it predicts a UPI collect-request scam as normal and a genuine CERT-In advisory as fraud.
+
 ### 1. Scam Text Classifier
 - **Method**: Weighted keyword matching + urgency scoring + structural analysis
 - **Categories**: Digital Arrest, KYC Scam, Financial Fraud, Lottery Scam, Impersonation, Job Scam
-- **Architecture**: Ready for DistilBERT fine-tuning upgrade
+- **Serving path**: Rule-based; it does not load the TF-IDF model artifact
 
 ### 2. URL Phishing Detector
 - **Method**: 11 lexical feature checks (entropy, brand impersonation, TLD analysis, etc.)
 - **Indian Focus**: Checks against SBI, HDFC, ICICI, Paytm, PhonePe, etc.
-- **Architecture**: Ready for Random Forest ML upgrade
+- **Serving path**: Lexical rules; URLs are analyzed without being fetched
 
 ### 3. UPI Fraud Analyzer
 - **Method**: Rule-based pattern matching + behavioral anomaly detection
 - **Patterns**: QR code scams, fake refunds, suspicious UPI handles, amount anomalies
 
 ### 4. Risk Scoring Engine
-- **Formula**: AI Score (60%) + Community Reports (25%) + Verification (15%)
-- **Output**: Composite 0-100 score with explainability factors
+- **Formula**: For phone lookups with community reports, a deterministic base score (currently 50, weighted 60%) + normalized community reports (25%) + normalized report verifications (15%), capped at 100.
+- **Output**: Composite 0-100 phone lookup score. Text, URL, and UPI scans return their detector scores directly.
+
+## Known Limitations
+
+- The served scan path uses rules; the trained text classifier is evaluated offline and is not used for predictions.
+- The offline model has measured failures: it misses a UPI collect-request scam and flags a genuine CERT-In advisory; see [model evaluation](docs/model_evaluation.md).
+- The UI has no login, so scans are anonymous; `/api/dashboard/recent` returns scan metadata without scanned text.
+- An unknown phone number means no community reports were found, not that the number is safe.
+- The fraud map covers 30 states and uses sample data until reports are recorded in at least five states.
+- The API has no rate limiting.
+- URL detection is lexical: the application does not fetch or resolve the submitted URL.
+- The eight legitimate messages in [the false-positive sweep](docs/false_positive_sweep.md) score low (0.0–19.8); bank OTP is highest, with regression coverage in `backend/tests/test_false_positives.py`.
 
 ---
 
@@ -174,7 +194,7 @@ Dashboard: http://localhost:5173
 | GET | `/api/community/trending` | Trending scam numbers |
 | GET | `/api/community/heatmap` | Geographic fraud data |
 | GET | `/api/dashboard/stats` | Dashboard statistics |
-| GET | `/api/dashboard/recent` | Recent scan activity |
+| GET | `/api/dashboard/recent` | Recent scan metadata; scanned text is not returned |
 
 ---
 
