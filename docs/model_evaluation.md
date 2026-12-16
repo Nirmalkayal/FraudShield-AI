@@ -20,12 +20,16 @@ Counts below are records accepted by the trainer's loaders: the CSV loader drops
 
 The data is shuffled with seed 42, then split 80/20 with seed 42 and stratification by label. TF-IDF uses word 1-2 grams, English stop-word removal, 10,000 maximum features, and sublinear term frequency. Logistic regression uses `C=2.0`, balanced class weights, seed 42, and `max_iter=1000`.
 
-| Model | Train / test rows | Accuracy | Class | Precision | Recall | F1 | Support | Confusion matrix¹ |
-|---|---:|---:|---|---:|---:|---:|---:|---|
-| TF-IDF + Logistic Regression | 6,554 / 1,639 | 0.9744 | Normal/ham | 0.9860 | 0.9831 | 0.9846 | 1,362 | `[[1339, 23], [19, 258]]` |
-| TF-IDF + Logistic Regression | 6,554 / 1,639 | 0.9744 | Fraud/spam | 0.9181 | 0.9314 | 0.9247 | 277 | `[[1339, 23], [19, 258]]` |
+Produced by backend/app/ml/evaluate_model.py, seed 42.
 
-¹ Matrix rows are actual normal/ham then fraud/spam; columns are predicted normal/ham then fraud/spam.
+| Model | Train / test rows | Accuracy | Class | Precision | Recall | F1 | Support |
+|---|---:|---:|---|---:|---:|---:|---:|
+| TF-IDF + Logistic Regression | 6,554 / 1,639 | 0.9744 | Normal/ham | 0.9860 | 0.9831 | 0.9846 | 1,362 |
+| TF-IDF + Logistic Regression | 6,554 / 1,639 | 0.9744 | Fraud/spam | 0.9181 | 0.9314 | 0.9247 | 277 |
+
+Library versions: scikit-learn 1.6.1, numpy 2.2.1, pandas 2.2.3.
+
+Confusion matrix (actual rows: normal/ham, fraud/spam; predicted columns in the same order): `[[1339, 23], [19, 258]]`.
 
 ## Example predictions
 
@@ -34,10 +38,10 @@ Probabilities are `p(fraud)` from the model fitted only on the training split. P
 | Text | p(fraud) | Prediction |
 |---|---:|---|
 | **Digital-arrest script:** URGENT: This is CBI calling. A parcel has been seized at Mumbai customs with drugs and your Aadhaar card was found inside. You are under digital arrest. An FIR has been registered against you for money laundering. To get a clearance certificate, you must stay on video call and transfer the security deposit immediately. Do not tell anyone or legal action will be taken. Your case is being handled by the Enforcement Directorate. | 0.5897 | fraud/spam |
-| **KYC expiry:** your KYC has expired, account will be blocked within 24 hours, click here to update | 0.9123 | fraud/spam |
-| **UPI collect request:** scan this QR and enter your UPI PIN to receive the refund | 0.3610 | normal/ham |
-| **Genuine CERT-In advisory:** As part of Cyber Swachhta Pakhwada, CERT-In GoI advises you to keep your digital devices bot free. Get bot removal tool at https://www.csk.gov.in | 0.8471 | fraud/spam |
-| **Harmless message:** Hi, are we meeting at 5pm tomorrow? | 0.0523 | normal/ham |
+| **KYC expiry message:** your KYC has expired, account will be blocked within 24 hours, click here to update | 0.9123 | fraud/spam |
+| **UPI collect-request message:** scan this QR and enter your UPI PIN to receive the refund | 0.3610 | normal/ham |
+| **CERT-In advisory (CSV message):** As part of Cyber Swachhta Pakhwada, CERT-In GoI advises you to keep your digital devices bot free. Get bot removal tool at https://www.csk.gov.in | 0.8471 | fraud/spam |
+| **Harmless meeting message:** Hi, are we meeting at 5pm tomorrow? | 0.0523 | normal/ham |
 
 ## What these numbers show
 
